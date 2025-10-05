@@ -569,31 +569,89 @@
 
             <!-- Şirket -->
             <section class="view" id="view-sirket" hidden>
-                <div class="card">
-                    <h2>Şirket Tanımları</h2>
-                    <div class="row">
-                        <div><label>Şirket Adı</label><input id="sirket-adi" placeholder="ZMSoft A.Ş." /></div>
-                        <div><label>Telefon</label><input id="sirket-tel" placeholder="+90 ..." /></div>
-                    </div>
-                    <div class="row">
-                        <div><label>Adres</label><input id="sirket-adres" placeholder="Mahalle, Cadde, No..." /></div>
-                        <div><label>Fax</label><input id="sirket-fax" /></div>
-                    </div>
-                    <div class="row">
-                        <div><label>Mail</label><input id="sirket-mail" placeholder="info@..." /></div>
-                        <div><label>Taşeron Dosya Yolu/No</label><input id="sirket-dosyayolu" placeholder="\\paylasim\\tasaron veya ID" /></div>
-                    </div>
-                    <div class="divider"></div>
-                    <h3>Mail Sunucu Bilgileri</h3>
-                    <div class="row">
-                        <div><label>Mail Sunucu</label><input id="smtp-host" placeholder="smtp.domain.com" /></div>
-                        <div><label>Port</label><input id="smtp-port" type="number" placeholder="587" /></div>
-                        <div><label>Kullanıcı</label><input id="smtp-user" placeholder="noreply@..." /></div>
-                        <div><label>Şifre</label><input id="smtp-pass" type="password" /></div>
-                    </div>
-                    <div class="right"><button class="btn primary" onclick="toast('Şirket ayarları kaydedildi (demo)','ok')">Kaydet</button></div>
-                </div>
-            </section>
+    <div class="card">
+        <h2>Şirket Tanımları</h2>
+        <div class="row">
+            <div><label>Kısa Ad</label><input id="s-kisaad" placeholder="ZMSoft" /></div>
+            <div><label>Şirket Ünvanı</label><input id="s-adi" placeholder="ZMSoft Yazılım ve Danışmanlık A.Ş." /></div>
+        </div>
+        <div class="row">
+            <div><label>Vergi Dairesi</label><input id="s-vergi-daire" placeholder="Bursa Organize" /></div>
+            <div><label>Vergi No</label><input id="s-vergi-no" placeholder="1234567890" /></div>
+        </div>
+        <div class="row">
+            <div><label>MERSİS / Ticaret Sicil No</label><input id="s-mersis" placeholder="0-1234-5678-9012345" /></div>
+            <div><label>Web</label><input id="s-web" placeholder="https://www.example.com" /></div>
+        </div>
+        <div class="row">
+            <div><label>Telefon</label><input id="s-tel" placeholder="+90 ..." /></div>
+            <div><label>Fax</label><input id="s-fax" /></div>
+        </div>
+        <div class="row">
+            <div style="flex:1"><label>Adres</label><input id="s-adres" placeholder="Mahalle, Cadde, No..." /></div>
+        </div>
+        <div class="row">
+            <div><label>İl</label><input id="s-il" placeholder="Bursa" /></div>
+            <div><label>İlçe</label><input id="s-ilce" placeholder="Nilüfer" /></div>
+            <div><label>Posta Kodu</label><input id="s-pk" placeholder="16120" /></div>
+        </div>
+        <div class="row">
+            <div><label>Yetkili Kişi</label><input id="s-yetkili" placeholder="Ad Soyad" /></div>
+            <div><label>Yetkili Tel</label><input id="s-yetkili-tel" placeholder="+90 ..." /></div>
+        </div>
+        <div class="row">
+            <div><label>Logo URL</label><input id="s-logo" placeholder="https://.../logo.png" /></div>
+            <div><label>Durum</label>
+                <select id="s-aktif"><option>Aktif</option><option>Pasif</option></select>
+            </div>
+        </div>
+        <div class="row">
+            <div><label>E‑Fatura</label>
+                <select id="s-efatura"><option>Evet</option><option>Hayır</option></select>
+            </div>
+            <div><label>E‑İmza</label>
+                <select id="s-eimza"><option>Evet</option><option>Hayır</option></select>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <h3>IBAN Bilgileri</h3>
+        <div class="row-3">
+            <div><label>Banka</label><input id="iban-banka" placeholder="Banka Adı" /></div>
+            <div><label>IBAN</label><input id="iban-no" placeholder="TRxx xxxx xxxx xxxx xxxx xxxx xx" /></div>
+            <div><label>Döviz</label>
+                <select id="iban-doviz"><option>TRY</option><option>EUR</option><option>USD</option></select>
+            </div>
+        </div>
+        <div class="right"><button class="btn" onclick="addIban()">Ekle</button></div>
+        <div style="overflow:auto">
+            <table style="width:100%;border-collapse:collapse">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">Banka</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">IBAN</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">Döviz</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee"></th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-iban"></tbody>
+            </table>
+        </div>
+
+        <div class="divider"></div>
+        <h3>Mail Sunucu Bilgileri</h3>
+        <div class="row">
+            <div><label>Mail Sunucu</label><input id="smtp-host" placeholder="smtp.domain.com" /></div>
+            <div><label>Port</label><input id="smtp-port" type="number" placeholder="587" /></div>
+            <div><label>Kullanıcı</label><input id="smtp-user" placeholder="noreply@..." /></div>
+            <div><label>Şifre</label><input id="smtp-pass" type="password" /></div>
+        </div>
+        <div class="right">
+            <button class="btn primary" onclick="saveSirket()">Kaydet</button>
+        </div>
+        <div class="hint">Not: "Mail" ve "Taşeron Dosya No/Yolu" alanları politika gereği kaldırıldı. İhtiyaç halinde Yetkili iletişim alanları kullanılabilir.</div>
+    </div>
+</section>
 
             <!-- Kullanıcı Tanımları ve Yetkiler -->
             <section class="view" id="view-kullanicilar" hidden>
@@ -639,6 +697,35 @@
                     <table><thead><tr><th>Firma</th><th>Vergi No</th><th>Yetkili</th><th>İletişim</th><th>Adres</th><th></th></tr></thead><tbody id="tbl-firma"></tbody></table>
                 </div>
             </section>
+
+<section class="view" id="view-bolumler" hidden>
+    <div class="card">
+        <h2>Bölüm Kartları</h2>
+        <div class="row-3">
+            <div><label>Bölüm Adı</label><input id="b-adi" placeholder="Örn: Tekstüre" /></div>
+            <div><label>Sorumlu</label><input id="b-sorumlu" placeholder="Örn: Ayşe Yılmaz" /></div>
+            <div><label>E-posta</label><input id="b-eposta" type="email" placeholder="mail@firma.com" /></div>
+        </div>
+        <div class="right"><button class="btn primary" onclick="addBolum()">Ekle</button></div>
+    </div>
+    <div class="card">
+        <h3>Kayıtlar</h3>
+        <div style="overflow:auto">
+            <table style="width:100%;border-collapse:collapse">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">Bölüm</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">Sorumlu</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">E-posta</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee"></th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-bolum"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
 
             <!-- Evrak Türleri -->
             <section class="view" id="view-evrak" hidden>
@@ -816,6 +903,112 @@
 
         /* ---------- LOOKUPS / PERSIST ---------- */
         let TANIMLAR = [], BOLUM = [], FIRMALAR = [];
+let SIRKET = {};
+
+function loadSirket() {
+    try { SIRKET = JSON.parse(localStorage.getItem('SIRKET') || '{}') } catch { SIRKET = {} }
+    if (!Array.isArray(SIRKET.ibans)) SIRKET.ibans = [];
+}
+
+function saveSirket() {
+    if (!canEdit('sirket')) { toast('Yetkiniz yok.', 'bad'); return; }
+    const s = {
+        kisaad: val('s-kisaad').trim(),
+        adi: val('s-adi').trim(),
+        vergiDaire: val('s-vergi-daire').trim(),
+        vergiNo: val('s-vergi-no').trim(),
+        mersis: val('s-mersis').trim(),
+        web: val('s-web').trim(),
+        tel: val('s-tel').trim(),
+        fax: val('s-fax').trim(),
+        adres: val('s-adres').trim(),
+        il: val('s-il').trim(),
+        ilce: val('s-ilce').trim(),
+        pk: val('s-pk').trim(),
+        yetkili: val('s-yetkili').trim(),
+        yetkiliTel: val('s-yetkili-tel').trim(),
+        logo: val('s-logo').trim(),
+        aktif: (val('s-aktif') === 'Aktif'),
+        efatura: (val('s-efatura') === 'Evet'),
+        eimza: (val('s-eimza') === 'Evet'),
+        smtp: {
+            host: val('smtp-host').trim(),
+            port: parseInt(val('smtp-port') || '587') || 587,
+            user: val('smtp-user').trim(),
+            pass: val('smtp-pass')
+        },
+        ibans: SIRKET.ibans || []
+    };
+    SIRKET = s;
+    localStorage.setItem('SIRKET', JSON.stringify(SIRKET));
+    renderIbanTable();
+    toast('Şirket ayarları kaydedildi', 'ok');
+}
+
+function renderSirket() {
+    loadSirket();
+    setVal('s-kisaad', SIRKET.kisaad || '');
+    setVal('s-adi', SIRKET.adi || '');
+    setVal('s-vergi-daire', SIRKET.vergiDaire || '');
+    setVal('s-vergi-no', SIRKET.vergiNo || '');
+    setVal('s-mersis', SIRKET.mersis || '');
+    setVal('s-web', SIRKET.web || '');
+    setVal('s-tel', SIRKET.tel || '');
+    setVal('s-fax', SIRKET.fax || '');
+    setVal('s-adres', SIRKET.adres || '');
+    setVal('s-il', SIRKET.il || '');
+    setVal('s-ilce', SIRKET.ilce || '');
+    setVal('s-pk', SIRKET.pk || '');
+    setVal('s-yetkili', SIRKET.yetkili || '');
+    setVal('s-yetkili-tel', SIRKET.yetkiliTel || '');
+    setVal('s-logo', SIRKET.logo || '');
+    setVal('s-aktif', (SIRKET.aktif === false ? 'Pasif' : 'Aktif'));
+    setVal('s-efatura', (SIRKET.efatura ? 'Evet' : 'Hayır'));
+    setVal('s-eimza', (SIRKET.eimza ? 'Evet' : 'Hayır'));
+    setVal('smtp-host', SIRKET.smtp?.host || '');
+    setVal('smtp-port', SIRKET.smtp?.port ?? 587);
+    setVal('smtp-user', SIRKET.smtp?.user || '');
+    setVal('smtp-pass', SIRKET.smtp?.pass || '');
+    renderIbanTable();
+}
+
+function addIban() {
+    if (!canEdit('sirket')) { toast('Yetkiniz yok.', 'bad'); return; }
+    loadSirket();
+    const banka = val('iban-banka').trim();
+    const iban = val('iban-no').trim();
+    const doviz = val('iban-doviz').trim() || 'TRY';
+    if (!banka || !iban) { toast('Banka ve IBAN gerekli', 'bad'); return; }
+    SIRKET.ibans = SIRKET.ibans || [];
+    SIRKET.ibans.push({ banka, iban, doviz });
+    localStorage.setItem('SIRKET', JSON.stringify(SIRKET));
+    renderIbanTable();
+    ['iban-banka','iban-no'].forEach(id => setVal(id, ''));
+    toast('IBAN eklendi', 'ok');
+}
+
+function delIban(i) {
+    if (!canEdit('sirket')) { toast('Yetkiniz yok.', 'bad'); return; }
+    loadSirket();
+    SIRKET.ibans.splice(i, 1);
+    localStorage.setItem('SIRKET', JSON.stringify(SIRKET));
+    renderIbanTable();
+    toast('IBAN silindi', 'info');
+}
+
+function renderIbanTable() {
+    const tb = gid('tbl-iban'); if (!tb) return;
+    loadSirket();
+    const rows = (SIRKET.ibans || []).map((x, i) => `
+        <tr>
+            <td>${x.banka || ''}</td>
+            <td>${x.iban || ''}</td>
+            <td>${x.doviz || 'TRY'}</td>
+            <td class="right"><button class="btn bad" onclick="delIban(${i})">Sil</button></td>
+        </tr>`).join('') || `<tr><td colspan="4" class="hint">Kayıt yok.</td></tr>`;
+    tb.innerHTML = rows;
+}
+
         function loadLookups() {
             try { TANIMLAR = JSON.parse(localStorage.getItem('TANIMLAR') || '[]') } catch { TANIMLAR = [] }
             if (TANIMLAR.length === 0) {
@@ -1093,7 +1286,8 @@
         function toast(msg, type = 'info') { const box = gid('toasts') || (() => { const d = document.createElement('div'); d.id = 'toasts'; d.className = 'toasts'; document.body.appendChild(d); return d; })(); const el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = msg; box.appendChild(el); setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(10px)'; setTimeout(() => el.remove(), 300); }, 3000); }
         function b64(s) { return btoa(encodeURIComponent(s)) }
 
-        function afterLogin() {
+        function afterLogin() {            loadSirket(); renderSirket();
+
             document.body.classList.remove('not-auth');
             gid('user-chip').textContent = USER.name || USER.username;
             loadUsers(); renderUsers();
