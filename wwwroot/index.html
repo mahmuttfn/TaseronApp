@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taşeron Ziyaret ve Evrak Takip Sistemi</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --panel: #fff;
+            --ink: #1f2937;
+            --ink-2: #6b7280;
+            --primary: #2563eb;
+            --ok: #16a34a;
+            --bad: #ef4444;
+            --muted: #e5e7eb;
+            --shadow: 0 6px 24px rgba(0,0,0,.06);
+            --radius: 16px
+        }
+
+        html, body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            grid-template-rows: 56px 1fr auto;
+            grid-template-areas: "sidebar header" "sidebar main" "sidebar footer";
+            min-height: 100vh;
+            transition: grid-template-columns .2s ease
+        }
+
+        header {
+            grid-area: header;
+            background: var(--panel);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            box-shadow: var(--shadow)
+        }
+
+        footer {
+            grid-area: footer;
+            background: #0b1220;
+            color: #c9d1e8;
+            padding: 10px 16px;
+            font-size: 12px
+        }
+
+        aside {
+            grid-area: sidebar;
+            background: #0b1220;
+            color: #c9d1e8;
+            display: flex;
+            flex-direction: column;
+            transition: width .2s ease
+        }
+
+        .brand {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255,255,255,.06);
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .iconbtn {
+            border: 0;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 8px;
+            border-radius: 8px
+        }
+
+            .iconbtn:hover {
+                background: rgba(255,255,255,.08)
+            }
+
+        nav {
+            padding: 8px
+        }
+
+        .menu-group {
+            margin-bottom: 8px
+        }
+
+        .nav-group {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: #9fb0df;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+            .nav-group:hover {
+                background: rgba(255,255,255,.06)
+            }
+
+        .submenu {
+            padding-left: 6px
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer
+        }
+
+            .nav-btn:hover {
+                background: rgba(255,255,255,.06)
+            }
+
+            .nav-btn.active {
+                background: #1f2a44;
+                color: #fff
+            }
+
+        main {
+            grid-area: main;
+            padding: 18px
+        }
+
+        .card {
+            background: var(--panel);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px
+        }
+
+        .grid {
+            display: grid;
+            gap: 16px
+        }
+
+            .grid.cols-3 {
+                grid-template-columns: repeat(3,1fr)
+            }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 8px 0 6px
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--muted);
+            border-radius: 10px;
+            background: #fff
+        }
+
+        textarea {
+            min-height: 90px
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+            gap: 14px
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 14px
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 12px;
+            cursor: pointer
+        }
+
+            .btn.primary {
+                background: var(--primary);
+                color: #fff
+            }
+
+            .btn.ok {
+                background: var(--ok);
+                color: #fff
+            }
+
+            .btn.bad {
+                background: var(--bad);
+                color: #fff
+            }
+
+            .btn.muted {
+                background: #e5e7eb
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        thead {
+            background: #f3f4f6
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        .hint {
+            color: var(--ink-2);
+            font-size: 12px
+        }
+
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 12px 0
+        }
+
+        .right {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px
+        }
+
+        .search {
+            display: flex;
+            gap: 8px
+        }
+
+            .search input {
+                flex: 1
+            }
+
+        .toasts {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 60
+        }
+
+        .toast {
+            background: #111827;
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            opacity: .96;
+            transform: translateY(10px);
+            animation: pop .2s ease-out forwards
+        }
+
+            .toast.ok {
+                background: #065f46
+            }
+
+            .toast.bad {
+                background: #7f1d1d
+            }
+
+            .toast.info {
+                background: #111827
+            }
+
+        @keyframes pop {
+            to {
+                transform: none
+            }
+        }
+
+        body.menu-collapsed .layout {
+            grid-template-columns: 0 1fr
+        }
+
+        body.menu-collapsed aside {
+            width: 0;
+            overflow: hidden
+        }
+
+        body.not-auth aside {
+            display: none
+        }
+
+        body.not-auth .user-area {
+            display: none
+        }
+
+        @media(max-width:1080px) {
+            .layout {
+                grid-template-columns: 1fr;
+                grid-template-areas: "header" "main" "footer"
+            }
+
+            aside {
+                display: none
+            }
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.35);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 80
+        }
+
+            .modal.show {
+                display: flex
+            }
+
+        .sheet {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            width: min(1200px,95vw);
+            max-height: 92vh;
+            overflow: auto;
+            padding: 16px
+        }
+
+            .sheet .hdr {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px
+            }
+
+        .field-err {
+            outline: 2px solid #ef4444;
+            outline-offset: 2px
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 12px
+        }
+    </style>
+</head>
+<body class="not-auth">
+    <div class="layout">
+        <aside>
+            <div class="brand">
+                <span>Taşeron Takip</span>
+                <button id="btn-collapse-aside" class="iconbtn" title="Menüyü Daralt/Aç">☰</button>
+            </div>
+            <nav>
+                <!-- GENEL TANIMLAR -->
+                <div class="menu-group">
+                    <button class="nav-group" data-group="genel">Genel Tanımlar <span>▸</span></button>
+                    <div class="submenu" id="group-genel" hidden>
+                        <button class="nav-btn" data-key="sirket" data-view="sirket">Şirket Tanımları</button>
+                        <button class="nav-btn" data-key="kullanicilar" data-view="kullanicilar">Kullanıcı Tanımları</button>
+                        <button class="nav-btn" data-key="bolumler" data-view="bolumler">Bölüm Kartları</button>
+                        <button class="nav-btn" data-key="firmalar" data-view="firmalar">Firma Tanımları</button>
+                        <button class="nav-btn" data-key="evrak" data-view="evrak">Evrak Türleri & Kurallar</button>
+                        <button class="nav-btn" data-key="loglar" data-view="loglar">Log Kayıtları</button>
+                    </div>
+                </div>
+                <!-- TAŞERON -->
+                <div class="menu-group">
+                    <button class="nav-group" data-group="tas">Taşeron <span>▸</span></button>
+                    <div class="submenu" id="group-tas" hidden>
+                        <button class="nav-btn active" data-key="dash" data-view="dash">Gösterge Paneli</button>
+                        <button class="nav-btn" data-key="randevu" data-view="randevu">Randevu Talep</button>
+                        <button class="nav-btn" data-key="inceleme" data-view="inceleme">İnceleme / Onay</button>
+                        <button class="nav-btn" data-key="giris" data-view="giris">Giriş Kontrolü</button>
+                        <button class="nav-btn" data-key="iceride" data-view="iceride">İçeridekiler</button>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <header>
+            <div style="display:flex;align-items:center;gap:8px">
+                <button id="btn-collapse-top" class="iconbtn" title="Menüyü Daralt/Aç">☰</button>
+                <div class="title">Taşeron Ziyaret ve Evrak Takip Sistemi</div>
+            </div>
+            <div class="user-area" style="display:flex;align-items:center;gap:8px">
+                <span id="user-chip" style="padding:6px 10px;border-radius:999px;background:#eef2ff;color:#1e3a8a;cursor:pointer">—</span>
+                <button class="btn bad" id="btn-logout">Çıkış</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- LOGIN -->
+            <section class="view" id="view-login">
+                <div class="card" style="max-width:520px;margin:40px auto">
+                    <h2>Giriş (Login)</h2>
+                    <div class="row">
+                        <div><label>Kullanıcı Adı</label><input id="l-user" placeholder="admin" value="admin" /></div>
+                        <div><label>Şifre</label><input id="l-pass" type="password" placeholder="123" value="123" /></div>
+                    </div>
+                    <div class="right"><button class="btn primary" onclick="doLogin()">Giriş Yap</button></div>
+                    <div class="divider"></div>
+                    <div class="hint">Demo: <b>admin / 123</b> veya tanımladığınız aktif kullanıcı ile giriş yapabilirsiniz.</div>
+                </div>
+            </section>
+
+            <!-- DASH -->
+            <section class="view" id="view-dash" hidden>
+                <div class="grid cols-3">
+                    <div class="card">
+                        <h2>Bugün</h2>
+                        <div class="row-3">
+                            <div><div class="hint">Planlı Ziyaret</div><div id="dash-planli" style="font-size:28px;font-weight:800">—</div></div>
+                            <div><div class="hint">Onay Bekleyen</div><div id="dash-pending" style="font-size:28px;font-weight:800">—</div></div>
+                            <div><div class="hint">Süresi Yaklaşan Evrak</div><div id="dash-expiring" style="font-size:28px;font-weight:800;color:#b45309">—</div></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>İçeridekiler</h2>
+                        <table>
+                            <thead><tr><th>Firma</th><th>Kişi</th><th>Bölüm</th><th>Giriş</th></tr></thead>
+                            <tbody id="dash-inside"></tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <h2>Bugün Çıkış Yapanlar</h2>
+                        <table>
+                            <thead><tr><th>Firma</th><th>Kişi</th><th>Bölüm</th><th>Çıkış</th></tr></thead>
+                            <tbody id="dash-exits"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:16px">
+                    <h2>Uyarılar</h2>
+                    <ul id="dash-alerts"></ul>
+                </div>
+            </section>
+
+            <!-- RANDEVU TALEP -->
+            <section class="view" id="view-randevu" hidden>
+                <div class="card">
+                    <h2>Randevu Talep / Davet Oluştur</h2>
+                    <div class="row">
+                        <div><label>Firma <span class="pill">Zorunlu</span></label><select id="rv-firma"></select></div>
+                        <div><label>İlgili Kişi (Ad Soyad) <span class="pill">Zorunlu</span></label><input id="rv-kisi" /></div>
+                    </div>
+                    <div class="row">
+                        <div><label>E-posta <span class="pill">Zorunlu</span></label><input id="rv-mail" placeholder="mail@..." /></div>
+                        <div><label>İletişim No</label><input id="rv-tel" placeholder="05xx ..." /></div>
+                    </div>
+                    <div class="row">
+                        <div><label>Ziyaret Tarihi</label><input id="rv-tarih" type="date" /></div>
+                        <div><label>Ziyaret Saati</label><input id="rv-saat" type="time" /></div>
+                    </div>
+
+                    <div class="divider"></div>
+                    <h3>İstenen Evraklar <span id="rv-req-badge" class="pill"></span></h3>
+                    <div class="row-3" style="align-items:end">
+                        <div>
+                            <label>Evrak Seçimi</label>
+                            <select id="rv-etur"></select>
+                        </div>
+                        <div>
+                            <label>Filtre</label>
+                            <div>
+                                <label><input type="checkbox" id="rv-filter-personel"> Personel</label>
+                                <label style="margin-left:12px"><input type="checkbox" id="rv-filter-arac"> Araç</label>
+                            </div>
+                            <div class="hint">Seçeneklerden yalnızca biri seçilebilir.</div>
+                        </div>
+                        <div><button class="btn" onclick="rvAddEvrak()">Listeye Ekle</button></div>
+                    </div>
+                    <table><thead><tr><th>Evrak Türü</th><th>Not/Kriter</th><th></th></tr></thead><tbody id="rv-tbl-evrak"></tbody></table>
+
+                    <div class="divider"></div>
+                    <h3>Bölüm ve Sorumlu Personeller</h3>
+                    <div class="row-3">
+                        <select id="rv-bolum"></select>
+                        <input id="rv-pers" placeholder="Bölüm Personeli Adı" />
+                        <button class="btn" onclick="rvAddBolum()">Ekle</button>
+                    </div>
+                    <table><thead><tr><th>Bölüm</th><th>Personel</th><th></th></tr></thead><tbody id="rv-tbl-bolum"></tbody></table>
+
+                    <div class="divider"></div>
+                    <label>Açıklama</label><textarea id="rv-not"></textarea>
+
+                    <div class="right"><button class="btn primary" onclick="sendInvite()">Davet Gönder</button></div>
+                    <div class="hint">Gönderildiğinde yeni sekmede <code>invite.html</code> açılır. Taşeron dosyaları tamamlamadan gönderemez.</div>
+                </div>
+            </section>
+
+            <!-- İNCELEME / ONAY -->
+            <section class="view" id="view-inceleme" hidden>
+                <div class="card">
+                    <h2>Onay Bekleyen Başvurular</h2>
+                    <div class="search"><input id="q-inceleme" placeholder="Firma, kişi, plaka…" oninput="renderInceleme()" /><button class="btn" onclick="renderInceleme()">Ara</button></div>
+                    <div class="divider"></div>
+                    <table>
+                        <thead><tr><th>Ref</th><th>Firma</th><th>Bölüm</th><th>Tarih</th><th>Durum</th><th style="width:420px">İşlem</th></tr></thead>
+                        <tbody id="tbl-inceleme"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- GİRİŞ KONTROLÜ -->
+            <section class="view" id="view-giris" hidden>
+                <div class="card">
+                    <h2>Giriş Kontrolü</h2>
+                    <div class="search"><input id="q-giris" placeholder="Firma / Personel / Plaka / Referans" oninput="renderGirisListe()" /><button class="btn">Ara</button></div>
+                    <div class="divider"></div>
+                    <table><thead><tr><th>Ref</th><th>Firma</th><th>Bölüm</th><th>Tarih</th><th>Durum</th><th style="width:240px">İşlem</th></tr></thead><tbody id="tbl-giris-liste"></tbody></table>
+                </div>
+            </section>
+
+            <!-- İÇERİDEKİLER -->
+            <section class="view" id="view-iceride" hidden>
+                <div class="card">
+                    <h2>İçeride Olanlar</h2>
+                    <div class="search"><input id="q-iceride" placeholder="Bölüm / Firma / Kişi…" oninput="renderIceride()" /><button class="btn">Filtrele</button></div>
+                    <div class="divider"></div>
+                    <table><thead><tr><th>Firma</th><th>Kişi</th><th>Plaka</th><th>Bölüm</th><th>Giriş</th><th></th></tr></thead><tbody id="tbl-iceride"></tbody></table>
+                </div>
+            </section>
+
+            <!-- Şirket -->
+            <section class="view" id="view-sirket" hidden>
+                <div class="card">
+                    <h2>Şirket Tanımları</h2>
+                    <div class="row">
+                        <div><label>Şirket Adı</label><input id="sirket-adi" placeholder="ZMSoft A.Ş." /></div>
+                        <div><label>Telefon</label><input id="sirket-tel" placeholder="+90 ..." /></div>
+                    </div>
+                    <div class="row">
+                        <div><label>Adres</label><input id="sirket-adres" placeholder="Mahalle, Cadde, No..." /></div>
+                        <div><label>Fax</label><input id="sirket-fax" /></div>
+                    </div>
+                    <div class="row">
+                        <div><label>Mail</label><input id="sirket-mail" placeholder="info@..." /></div>
+                        <div><label>Taşeron Dosya Yolu/No</label><input id="sirket-dosyayolu" placeholder="\\paylasim\\tasaron veya ID" /></div>
+                    </div>
+                    <div class="divider"></div>
+                    <h3>Mail Sunucu Bilgileri</h3>
+                    <div class="row">
+                        <div><label>Mail Sunucu</label><input id="smtp-host" placeholder="smtp.domain.com" /></div>
+                        <div><label>Port</label><input id="smtp-port" type="number" placeholder="587" /></div>
+                        <div><label>Kullanıcı</label><input id="smtp-user" placeholder="noreply@..." /></div>
+                        <div><label>Şifre</label><input id="smtp-pass" type="password" /></div>
+                    </div>
+                    <div class="right"><button class="btn primary" onclick="toast('Şirket ayarları kaydedildi (demo)','ok')">Kaydet</button></div>
+                </div>
+            </section>
+
+            <!-- Kullanıcı Tanımları ve Yetkiler -->
+            <section class="view" id="view-kullanicilar" hidden>
+                <div class="card">
+                    <h2>Kullanıcı Tanımları ve Yetkilendirme</h2>
+                    <div class="row-3">
+                        <input id="u-ad" placeholder="Ad Soyad" />
+                        <input id="u-mail" placeholder="E-posta" />
+                        <select id="u-rol"><option>Yönetici</option><option>İnceleme</option><option>Güvenlik</option></select>
+                    </div>
+                    <div class="row-3">
+                        <input id="u-kullanici" placeholder="Kullanıcı Adı" />
+                        <input id="u-sifre" type="password" placeholder="Geçici Şifre" />
+                        <select id="u-aktif"><option>Aktif</option><option>Pasif</option></select>
+                    </div>
+                    <div class="right"><button class="btn" onclick="addUser()">Ekle</button></div>
+                    <table><thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Kullanıcı</th><th>Durum</th><th></th></tr></thead><tbody id="tbl-users"></tbody></table>
+
+                    <div class="divider"></div>
+                    <h3>Mevcut Kullanıcı Yetkileri (oturum)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Menü</th>
+                                <th>Görsün <input type="checkbox" id="perm-all-see" title="Tümü" /></th>
+                                <th>İşlem Yapabilsin <input type="checkbox" id="perm-all-edit" title="Tümü" /></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-perms"></tbody>
+                    </table>
+                    <div class="right"><button class="btn primary" onclick="savePerms()">Yetkileri Kaydet</button></div>
+                    <div class="hint">Not: Demo’da yalnızca oturumdaki kullanıcı (admin veya giriş yapan) için uygulanır.</div>
+                </div>
+            </section>
+
+            <!-- Firma Tanımları -->
+            <section class="view" id="view-firmalar" hidden>
+                <div class="card">
+                    <h2>Tedarikçi / Firma Tanımları</h2>
+                    <div class="row-3"><input id="f-adi" placeholder="Firma Adı" /><input id="f-vergi" placeholder="Vergi No" /><input id="f-yetkili" placeholder="Yetkili" /></div>
+                    <div class="row-3"><input id="f-tel" placeholder="Telefon" /><input id="f-mail" placeholder="E-posta" /><input id="f-adres" placeholder="Adres" /></div>
+                    <div class="right"><button class="btn" onclick="addFirma()">Ekle</button></div>
+                    <table><thead><tr><th>Firma</th><th>Vergi No</th><th>Yetkili</th><th>İletişim</th><th>Adres</th><th></th></tr></thead><tbody id="tbl-firma"></tbody></table>
+                </div>
+            </section>
+
+            <!-- Evrak Türleri -->
+            <section class="view" id="view-evrak" hidden>
+                <div class="card">
+                    <h2>Evrak Türleri & Kurallar</h2>
+                    <div class="row-3">
+                        <input id="t-adi" placeholder="Örn. SGK Hizmet Dökümü" />
+                        <select id="t-kime"><option>Personel</option><option>Araç</option><option>Firma</option></select>
+                        <select id="t-kriter"><option>Relatif (Son X gün)</option><option>Sabit Bitiş Tarihi</option></select>
+                    </div>
+                    <div class="row-3">
+                        <input id="t-relatif" type="number" min="0" placeholder="Relatif gün (örn. 30)" />
+                        <select id="t-zor"><option>Zorunlu</option><option>Opsiyonel</option></select>
+                        <input id="t-aciklama" placeholder="Açıklama / Not" />
+                    </div>
+                    <div class="right"><button class="btn" onclick="addTanim()">Kural Ekle</button></div>
+                    <table><thead><tr><th>Evrak</th><th>Kime</th><th>Kriter</th><th>Zorunlu</th><th>Not</th><th></th></tr></thead><tbody id="tbl-tanim"></tbody></table>
+                </div>
+            </section>
+
+            <!-- Loglar -->
+            <section class="view" id="view-loglar" hidden>
+                <div class="card">
+                    <h2>Log Kayıtları</h2>
+                    <div class="row-3"><input id="log-from" type="date" /><input id="log-to" type="date" /><select id="log-tip"><option>Tümü</option><option>Giriş</option><option>Onay</option><option>Red</option><option>Düzeltme</option><option>Güncelleme</option></select></div>
+                    <div class="right"><button class="btn" onclick="renderLoglar()">Getir</button><button class="btn muted" onclick="toast('CSV dışa aktarıldı (demo)','info')">Dışa Aktar (CSV)</button></div>
+                    <div class="divider"></div>
+                    <table><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>Olay</th><th>Detay</th></tr></thead><tbody id="tbl-log"></tbody></table>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <strong>ZMSoft</strong> — Taşeron Ziyaret ve Evrak Takip için hafif web çözümü. &nbsp; <em>ZMSoft - 2025 Yaz</em>
+        </footer>
+    </div>
+
+    <!-- DÜZENLEME MODALI -->
+    <div class="modal" id="edit-modal">
+        <div class="sheet">
+            <div class="hdr"><h3>Başvuru Detayı / Düzenle</h3><button class="iconbtn" onclick="closeEdit()">✕</button></div>
+
+            <div id="edit-body">
+                <div class="row">
+                    <div><label>Firma</label><input id="e-firma" /></div>
+                    <div><label>Vergi No</label><input id="e-vergi" /></div>
+                </div>
+                <div class="row">
+                    <div><label>Yetkili Adı</label><input id="e-yetkili" /></div>
+                    <div><label>İletişim</label><input id="e-iletisim" placeholder="05xx..., eposta@..." /></div>
+                </div>
+                <div class="row">
+                    <div><label>Bölüm</label><input id="e-bolum" /></div>
+                    <div><label>İlgili Kurum Personeli</label><input id="e-bolumpers" /></div>
+                </div>
+                <div class="row">
+                    <div><label>Ziyaret Tarihi</label><input id="e-tarih" type="date" /></div>
+                    <div><label>Ziyaret Saati</label><input id="e-saat" type="time" /></div>
+                </div>
+                <label>Açıklama</label><textarea id="e-not"></textarea>
+
+                <div class="divider"></div>
+                <h4>Personeller</h4>
+                <div class="row-3">
+                    <input id="ep-ad" placeholder="Ad Soyad" />
+                    <input id="ep-tc" placeholder="TC / Kimlik" />
+                    <input id="ep-tel" placeholder="Telefon" />
+                </div>
+                <div class="right"><button class="btn" onclick="eAddPersonel()">Ekle</button></div>
+                <table><thead><tr><th>Ad Soyad</th><th>Kimlik</th><th>Telefon</th><th></th></tr></thead><tbody id="e-tbl-personel"></tbody></table>
+
+                <div class="divider"></div>
+                <h4>Araçlar</h4>
+                <div class="row-3">
+                    <input id="ea-plaka" placeholder="Plaka" />
+                    <input id="ea-sofor" placeholder="Şoför" />
+                    <span></span>
+                </div>
+                <div class="right"><button class="btn" onclick="eAddArac()">Ekle</button></div>
+                <table><thead><tr><th>Plaka</th><th>Şoför</th><th></th></tr></thead><tbody id="e-tbl-arac"></tbody></table>
+
+                <div class="divider"></div>
+                <h4>Evraklar</h4>
+                <div class="row-3">
+                    <select id="ee-tur"></select>
+                    <input id="ee-bit" type="date" />
+                    <input id="ee-dosya" placeholder="Dosya adı (demo)" />
+                </div>
+                <div class="right"><button class="btn" onclick="eAddEvrak()">Ekle</button></div>
+                <table><thead><tr><th>Evrak Türü</th><th>Geçerlilik</th><th>Dosya</th><th></th></tr></thead><tbody id="e-tbl-evrak"></tbody></table>
+            </div>
+
+            <div class="right" style="margin-top:12px">
+                <button class="btn" onclick="closeEdit()">Kapat</button>
+                <button class="btn primary" onclick="saveEdit()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+
+    <script>
+        /* ---------- LOGIN / USER / PERM ---------- */
+        const DEFAULT_PERMS = {
+            dash: { visible: true, edit: true }, randevu: { visible: true, edit: true },
+            inceleme: { visible: true, edit: true }, giris: { visible: true, edit: true }, iceride: { visible: true, edit: true },
+            sirket: { visible: true, edit: true }, kullanicilar: { visible: true, edit: true }, bolumler: { visible: true, edit: true },
+            firmalar: { visible: true, edit: true }, evrak: { visible: true, edit: true }, loglar: { visible: true, edit: true }
+        };
+        let USER = null; let USERS = [];
+
+        function loadUsers() {
+            try { USERS = JSON.parse(localStorage.getItem('users') || '[]') } catch { USERS = [] }
+            if (!USERS.find(u => u.username === 'admin')) {
+                USERS.push({ username: 'admin', password: '123', name: 'Sistem Yöneticisi', email: 'admin@example.com', role: 'Yönetici', active: true, perms: DEFAULT_PERMS });
+                localStorage.setItem('users', JSON.stringify(USERS));
+            }
+        }
+        function saveUsers() { localStorage.setItem('users', JSON.stringify(USERS)) }
+        function loadUser() { try { USER = JSON.parse(localStorage.getItem('authUser') || 'null') } catch { USER = null } }
+        function saveUser() { localStorage.setItem('authUser', JSON.stringify(USER)) }
+        function doLogin() {
+            const u = val('l-user').trim(), p = val('l-pass');
+            loadUsers();
+            const f = USERS.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p && x.active);
+            if (f) { USER = { username: f.username, name: f.name || f.username, email: f.email || '', perms: f.perms || DEFAULT_PERMS }; saveUser(); afterLogin(); toast('Giriş başarılı', 'ok'); return; }
+            if (u.toLowerCase() === 'admin' && p === '123') { USER = { username: 'admin', name: 'Sistem Yöneticisi', email: 'admin@example.com', perms: DEFAULT_PERMS }; saveUser(); afterLogin(); toast('Giriş başarılı', 'ok'); return; }
+            toast('Hatalı kullanıcı adı / şifre veya kullanıcı pasif.', 'bad');
+        }
+        function logout() { if (!confirm('Oturumu kapatmak istiyor musunuz?')) return; localStorage.removeItem('authUser'); USER = null; document.body.classList.add('not-auth'); switchView('login'); toast('Oturum kapatıldı', 'info') }
+        document.getElementById('btn-logout').onclick = logout;
+
+        const collapseToggle = () => { document.body.classList.toggle('menu-collapsed'); localStorage.setItem('menuCollapsed', document.body.classList.contains('menu-collapsed') ? '1' : '0') };
+        (localStorage.getItem('menuCollapsed') === '1') && document.body.classList.add('menu-collapsed');
+        document.getElementById('btn-collapse-top').onclick = collapseToggle; document.getElementById('btn-collapse-aside').onclick = collapseToggle;
+
+        document.querySelectorAll('.nav-group').forEach(g => g.addEventListener('click', () => { const el = document.getElementById('group-' + g.dataset.group); el.hidden = !el.hidden; g.querySelector('span').textContent = el.hidden ? '▸' : '▾'; }));
+
+        const views = { login: gid('view-login'), dash: gid('view-dash'), randevu: gid('view-randevu'), inceleme: gid('view-inceleme'), giris: gid('view-giris'), iceride: gid('view-iceride'), sirket: gid('view-sirket'), kullanicilar: gid('view-kullanicilar'), bolumler: gid('view-bolumler'), firmalar: gid('view-firmalar'), evrak: gid('view-evrak'), loglar: gid('view-loglar') };
+        function switchView(v) {
+            if (v !== 'login' && !USER) return;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.querySelector(`.nav-btn[data-view="${v}"]`); if (btn) btn.classList.add('active');
+            Object.keys(views).forEach(k => views[k].hidden = (k !== v));
+            if (v === 'dash') renderDash(); if (v === 'inceleme') renderInceleme(); if (v === 'iceride') renderIceride(); if (v === 'giris') renderGirisListe();
+            if (v === 'kullanicilar') renderPermsTable(); if (v === 'evrak') renderTanimTable(); if (v === 'bolumler') renderBolum(); if (v === 'firmalar') renderFirmalar();
+            if (v === 'randevu') refreshRandevuSelects();
+        }
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+        const MENU_LABELS = { dash: 'Gösterge Paneli', randevu: 'Randevu Talep', inceleme: 'İnceleme / Onay', giris: 'Giriş Kontrolü', iceride: 'İçeridekiler', sirket: 'Şirket Tanımları', kullanicilar: 'Kullanıcı Tanımları', bolumler: 'Bölüm Kartları', firmalar: 'Firma Tanımları', evrak: 'Evrak Türleri & Kurallar', loglar: 'Log Kayıtları' };
+        function canSee(key) { return USER?.perms?.[key]?.visible }
+        function canEdit(key) { return USER?.perms?.[key]?.edit }
+        function applyPermissions() {
+            document.querySelectorAll('.nav-btn').forEach(btn => { const key = btn.dataset.key; if (!key) return; btn.style.display = canSee(key) ? '' : '' });
+            ['group-genel', 'group-tas'].forEach(id => { const group = gid(id); const any = [...group.querySelectorAll('.nav-btn')].some(b => b.style.display !== 'none'); group.parentElement.style.display = any ? '' : 'none'; });
+        }
+        function renderPermsTable() {
+            const tb = gid('tbl-perms');
+            tb.innerHTML = Object.keys(MENU_LABELS).map(k => {
+                const p = USER.perms[k] || { visible: false, edit: false };
+                return `<tr><td>${MENU_LABELS[k]}</td><td><input type="checkbox" data-perm="${k}-v" ${p.visible ? 'checked' : ''}></td><td><input type="checkbox" data-perm="${k}-e" ${p.edit ? 'checked' : ''}></td></tr>`
+            }).join('');
+            gid('perm-all-see').onclick = (e) => toggleAllPerms('v', e.target.checked);
+            gid('perm-all-edit').onclick = (e) => toggleAllPerms('e', e.target.checked);
+        }
+        function toggleAllPerms(kind, checked) { Object.keys(MENU_LABELS).forEach(k => { const el = document.querySelector(`[data-perm="${k}-${kind}"]`); if (el) el.checked = checked; }) }
+        function savePerms() {
+            const upd = { ...USER.perms };
+            Object.keys(MENU_LABELS).forEach(k => { const v = document.querySelector(`[data-perm="${k}-v"]`).checked; const e = document.querySelector(`[data-perm="${k}-e"]`).checked; upd[k] = { visible: v, edit: e }; });
+            USER.perms = upd; saveUser();
+            const i = USERS.findIndex(u => u.username === USER.username); if (i >= 0) { USERS[i].perms = upd; saveUsers(); }
+            applyPermissions(); toast('Yetkiler güncellendi', 'ok');
+        }
+
+        /* ---------- LOOKUPS / PERSIST ---------- */
+        let TANIMLAR = [], BOLUM = [], FIRMALAR = [];
+        function loadLookups() {
+            try { TANIMLAR = JSON.parse(localStorage.getItem('TANIMLAR') || '[]') } catch { TANIMLAR = [] }
+            if (TANIMLAR.length === 0) {
+                TANIMLAR = [
+                    { adi: "SGK Hizmet Dökümü", kime: "Personel", kriter: "Relatif 30 gün", zor: true, not: "Son ay" },
+                    { adi: "İşe Giriş Sağlık Raporu", kime: "Personel", kriter: "Sabit Bitiş Tarihi", zor: true, not: "" },
+                    { adi: "Trafik Sigortası", kime: "Araç", kriter: "Relatif 365 gün", zor: true, not: "" },
+                    { adi: "SRC/Psikoteknik", kime: "Araç", kriter: "Relatif 365 gün", zor: false, not: "" }
+                ]; saveTanimlar();
+            }
+            try { BOLUM = JSON.parse(localStorage.getItem('BOLUM') || '[]') } catch { BOLUM = [] }
+            try { FIRMALAR = JSON.parse(localStorage.getItem('FIRMALAR') || '[]') } catch { FIRMALAR = [] }
+        }
+        function saveTanimlar() { localStorage.setItem('TANIMLAR', JSON.stringify(TANIMLAR)) }
+        function saveBolum() { localStorage.setItem('BOLUM', JSON.stringify(BOLUM)) }
+        function loadFirms() { try { FIRMALAR = JSON.parse(localStorage.getItem('FIRMALAR') || '[]') } catch { FIRMALAR = [] } }
+        function saveFirms() { localStorage.setItem('FIRMALAR', JSON.stringify(FIRMALAR)) }
+
+        /* ---------- DASHBOARD ---------- */
+        async function renderDash() {
+            const m = await fetch('/api/dashboard').catch(() => null); if (m && m.ok) {
+                const d = await m.json();
+                setText('dash-planli', d.plannedToday ?? 0); setText('dash-pending', d.pendingCount ?? 0); setText('dash-expiring', d.expiringEvrakCount ?? 0);
+                gid('dash-alerts').innerHTML = (d.alerts || []).map(u => `<li>• ${u}</li>`).join('') || '<li class="hint">Uyarı yok.</li>';
+            } else { setText('dash-planli', '—'); setText('dash-pending', '—'); setText('dash-expiring', '—'); gid('dash-alerts').innerHTML = '<li class="hint">Demo verisi</li>'; }
+            const r = await fetch('/api/iceride').catch(() => null); const list = r && r.ok ? await r.json() : [];
+            gid('dash-inside').innerHTML = list.map(x => `<tr><td>${x.firma || '-'}</td><td>${x.kisi || '-'}</td><td>${x.bolum || '-'}</td><td>${(x.girisZamani || '').toString().slice(11, 16)}</td></tr>`).join('') || `<tr><td colspan="4" class="hint">İçeride yok.</td></tr>`;
+            const e = await fetch('/api/gunluk-cikis').catch(() => null); const exits = e && e.ok ? await e.json() : [];
+            gid('dash-exits').innerHTML = exits.map(x => `<tr><td>${x.firma || '-'}</td><td>${x.kisi || '-'}</td><td>${x.bolum || '-'}</td><td>${(x.cikisZamani || '').toString().slice(11, 16)}</td></tr>`).join('') || `<tr><td colspan="4" class="hint">Bugün çıkış yok.</td></tr>`;
+        }
+
+        /* ---------- RANDEVU / DAVET ---------- */
+        const RV_EVR = [], RV_BOL = [];
+        function refreshRandevuSelects() {
+            // Firma
+            gid('rv-firma').innerHTML = FIRMALAR.map(f => `<option>${f.ad}</option>`).join('');
+            // Bölüm
+            gid('rv-bolum').innerHTML = BOLUM.map(b => `<option>${b.ad}</option>`).join('');
+            // Evrak (filtreli)
+            applyRvFilter();
+            updateReqBadge();
+        }
+        function updateReqBadge() { gid('rv-req-badge').textContent = RV_EVR.length ? `Toplam ${RV_EVR.length} evrak` : 'Evrak eklenmedi'; }
+        function rvAddEvrak() {
+            const tur = val('rv-etur'); if (!tur) return;
+            const t = TANIMLAR.find(x => x.adi === tur);
+            RV_EVR.push({ tur, not: (t?.kriter || '') });
+            renderRvEvrak(); updateReqBadge();
+        }
+        function renderRvEvrak() { gid('rv-tbl-evrak').innerHTML = RV_EVR.map((e, i) => `<tr><td>${e.tur}</td><td>${e.not || ''}</td><td class="right"><button class="btn" onclick="RV_EVR.splice(${i},1);renderRvEvrak();updateReqBadge()">Sil</button></td></tr>`).join('') || `<tr><td colspan="3" class="hint">Evrak eklenmedi.</td></tr>`; }
+        function rvAddBolum() { const b = val('rv-bolum'), p = val('rv-pers'); if (!b || !p) return; RV_BOL.push({ b, p }); renderRvBol(); }
+        function renderRvBol() { gid('rv-tbl-bolum').innerHTML = RV_BOL.map((x, i) => `<tr><td>${x.b}</td><td>${x.p}</td><td class="right"><button class="btn" onclick="RV_BOL.splice(${i},1);renderRvBol()">Sil</button></td></tr>`).join('') || `<tr><td colspan="3" class="hint">Bölüm/personel eklenmedi.</td></tr>`; }
+
+        // Filtre checkbox'ları (mutually exclusive)
+        gid('rv-filter-personel').addEventListener('change', (e) => { if (e.target.checked) gid('rv-filter-arac').checked = false; applyRvFilter(); });
+        gid('rv-filter-arac').addEventListener('change', (e) => { if (e.target.checked) gid('rv-filter-personel').checked = false; applyRvFilter(); });
+
+        function applyRvFilter() {
+            const fp = gid('rv-filter-personel').checked;
+            const fa = gid('rv-filter-arac').checked;
+            let list = TANIMLAR;
+            if (fp) list = TANIMLAR.filter(t => t.kime === 'Personel');
+            if (fa) list = TANIMLAR.filter(t => t.kime === 'Araç');
+            gid('rv-etur').innerHTML = list.map(t => `<option>${t.adi}</option>`).join('');
+        }
+
+        function fieldErr(id, on) { const el = gid(id); if (!el) return; el.classList.toggle('field-err', !!on); }
+
+        function sendInvite() {
+            // Zorunlular: Firma, Kişi, E-posta, En Az 1 Evrak
+            const f = val('rv-firma'), k = val('rv-kisi').trim(), m = val('rv-mail').trim();
+            const errFirma = !f, errKisi = !k, errMail = !m || !m.includes('@'), errEvr = RV_EVR.length === 0;
+
+            fieldErr('rv-firma', errFirma); fieldErr('rv-kisi', errKisi); fieldErr('rv-mail', errMail);
+
+            if (errFirma || errKisi || errMail || errEvr) {
+                const msgs = [];
+                if (errFirma) msgs.push('Firma');
+                if (errKisi) msgs.push('İlgili Kişi');
+                if (errMail) msgs.push('E-posta');
+                if (errEvr) msgs.push('İstenen Evraklar (en az 1)');
+                toast('Zorunlu alan/lar eksik: ' + msgs.join(', '), 'bad'); return;
+            }
+
+            const token = 'INV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            const q = new URLSearchParams({
+                token,
+                firma: f,
+                kisi: k,
+                tel: val('rv-tel'),
+                mail: m,
+                tarih: val('rv-tarih') || '',
+                saat: val('rv-saat') || '',
+            });
+            if (RV_EVR.length) q.set('evr', b64(JSON.stringify(RV_EVR)));
+            if (RV_BOL.length) q.set('bol', b64(JSON.stringify(RV_BOL)));
+
+            toast('Davet oluşturuldu. Yeni sekme açılıyor…', 'ok');
+            window.open('/invite.html?' + q.toString(), '_blank');
+        }
+
+        /* ---------- İNCELEME / GİRİŞ / İÇERİDE ---------- */
+        async function renderInceleme() {
+            const q = val('q-inceleme').toLowerCase();
+            const r = await fetch('/api/basvurular').catch(() => null);
+            const list = r && r.ok ? await r.json() : [];
+            gid('tbl-inceleme').innerHTML = list.filter(b => !q || [b.referans, b.firma, b.bolum, b.durum].join(' ').toLowerCase().includes(q)).map(b => {
+                const canE = canEdit('inceleme');
+                return `<tr><td>${b.referans}</td><td>${b.firma}</td><td>${b.bolum || '-'}</td><td>${(b.ziyaretTarih || '').toString().slice(0, 10)}</td><td><span class="chip">${b.durum}</span></td>
+          <td><div class="right">
+            <button class="btn" onclick="openEdit(${b.id})">${canE ? 'Detay / Düzenle' : 'Detay'}</button>
+            ${canE ? `<button class="btn bad" onclick="if(confirm('Reddet?')) red(${b.id})">Red</button>
+                     <button class="btn ok"  onclick="if(confirm('Onayla?')) onay(${b.id})">Onay</button>` : ''}
+          </div></td></tr>`;
+            }).join('') || `<tr><td colspan="6" class="hint">Kayıt yok.</td></tr>`;
+        }
+        async function red(id) { const r = await fetch(`/api/basvurular/${id}/red`, { method: 'POST' }).catch(() => null); if (r && r.ok) { toast('Reddedildi', 'info'); renderInceleme(); renderDash(); } }
+        async function onay(id) { const r = await fetch(`/api/basvurular/${id}/onay`, { method: 'POST' }).catch(() => null); if (r && r.ok) { toast('Onaylandı', 'ok'); renderInceleme(); renderDash(); } }
+
+        async function renderGirisListe() {
+            const q = val('q-giris');
+            const r = await fetch('/api/giris-liste?q=' + encodeURIComponent(q || '')).catch(() => null); const list = r && r.ok ? await r.json() : [];
+            gid('tbl-giris-liste').innerHTML = list.map(x => {
+                const action = x.durum === 'Onayli'
+                    ? (canEdit('giris') ? `<button class="btn ok" onclick="if(confirm('Giriş verilsin mi?')) girisVer(${x.id},true)">Giriş Ver</button>` : '')
+                    : (canEdit('giris') ? `<button class="btn bad" onclick="if(confirm('Çıkış verilsin mi?')) cikisVer(${x.id},true)">Çıkış Ver</button>` : '');
+                return `<tr><td>${x.referans}</td><td>${x.firma || '-'}</td><td>${x.bolum || '-'}</td><td>${(x.ziyaretTarih || '').toString().slice(0, 10)}</td><td><span class="chip">${x.durum}</span></td><td class="right">${action || '<span class="hint">—</span>'}</td></tr>`;
+            }).join('') || `<tr><td colspan="6" class="hint">Kayıt yok.</td></tr>`;
+        }
+        async function girisVer(id, fromList = false) { if (!canEdit('giris')) return toast('Yetkiniz yok', 'bad'); const r = await fetch(`/api/giris/${id}`, { method: 'POST' }).catch(() => null); if (r && r.ok) { toast('Giriş verildi', 'ok'); renderDash(); renderIceride(); if (fromList) renderGirisListe(); } }
+        async function cikisVer(id, fromList = false) { if (!canEdit('giris')) return toast('Yetkiniz yok', 'bad'); const r = await fetch(`/api/cikis/${id}`, { method: 'POST' }).catch(() => null); if (r && r.ok) { toast('Çıkış verildi', 'ok'); renderDash(); renderIceride(); if (fromList) renderGirisListe(); } }
+        async function renderIceride() {
+            const q = val('q-iceride').toLowerCase();
+            const r = await fetch('/api/iceride').catch(() => null); const list = r && r.ok ? await r.json() : [];
+            gid('tbl-iceride').innerHTML = list.filter(z => !q || [z.firma, z.kisi, z.plaka, z.bolum].join(' ').toLowerCase().includes(q)).map((z) => `
+        <tr><td>${z.firma}</td><td>${z.kisi || '-'}</td><td>${z.plaka || '-'}</td><td>${z.bolum || '-'}</td><td>${(z.girisZamani || '').toString().slice(11, 16)}</td>
+        <td class="right"><button class="btn bad" onclick="if(confirm('Çıkış verilsin mi?')) cikisVer(${z.id})">Çıkış Ver</button></td></tr>`).join('') || `<tr><td colspan="6" class="hint">Şu an içeride kayıt yok.</td></tr>`;
+        }
+
+        /* ---------- DÜZENLEME MODAL STATE ---------- */
+        let E_ID = null;
+        let E_P = [], E_A = [], E_E = []; // personel, araç, evrak
+
+        function refreshEvrakSelects() { gid('ee-tur').innerHTML = TANIMLAR.map(t => `<option>${t.adi}</option>`).join(''); }
+
+        async function openEdit(id) {
+            const r = await fetch(`/api/basvuru/${id}`).catch(() => null);
+            if (!r || !r.ok) { toast('Kayıt bulunamadı', 'bad'); return; }
+            const b = await r.json();
+            E_ID = id;
+            setVal('e-firma', b.firma); setVal('e-vergi', b.vergiNo || '');
+            setVal('e-yetkili', b.yetkiliAdi || ''); setVal('e-iletisim', b.iletisim || '');
+            setVal('e-bolum', b.bolum || ''); setVal('e-bolumpers', b.bolumPersoneli || '');
+            setVal('e-tarih', (b.ziyaretTarih || '').toString().slice(0, 10)); setVal('e-saat', b.ziyaretSaat || '');
+            setVal('e-not', b.aciklama || '');
+
+            E_P = (b.personeller || []).map(x => ({ ad: x.adSoyad, tc: x.kimlik, tel: x.telefon }));
+            E_A = (b.araclar || []).map(x => ({ plaka: x.plaka, sofor: x.sofor }));
+            E_E = (b.evraklar || []).map(x => ({ tur: x.tur, bit: x.gecerlilikBitis ? x.gecerlilikBitis.toString().slice(0, 10) : '', dosya: x.dosyaAdi || '' }));
+
+            renderEPersonel(); renderEArac(); renderEEvrak(); refreshEvrakSelects();
+            gid('edit-modal').classList.add('show');
+        }
+        function closeEdit() { gid('edit-modal').classList.remove('show') }
+
+        function eAddPersonel() { const ad = val('ep-ad'); if (!ad) { toast('Ad gerekli', 'bad'); return; } E_P.push({ ad, tc: val('ep-tc'), tel: val('ep-tel') }); renderEPersonel(); clr('ep-ad', 'ep-tc', 'ep-tel'); }
+        function renderEPersonel() { gid('e-tbl-personel').innerHTML = E_P.map((p, i) => `<tr><td>${p.ad}</td><td>${p.tc || ''}</td><td>${p.tel || ''}</td><td class="right"><button class="btn" onclick="E_P.splice(${i},1);renderEPersonel()">Sil</button></td></tr>`).join('') || `<tr><td colspan="4" class="hint">Yok</td></tr>`; }
+        function eAddArac() { const plaka = val('ea-plaka'); if (!plaka) { toast('Plaka gerekli', 'bad'); return; } E_A.push({ plaka, sofor: val('ea-sofor') }); renderEArac(); clr('ea-plaka', 'ea-sofor'); }
+        function renderEArac() { gid('e-tbl-arac').innerHTML = E_A.map((a, i) => `<tr><td>${a.plaka}</td><td>${a.sofor || ''}</td><td class="right"><button class="btn" onclick="E_A.splice(${i},1);renderEArac()">Sil</button></td></tr>`).join('') || `<tr><td colspan="3" class="hint">Yok</td></tr>`; }
+        function parseRelatif(txt) { const m = /Relatif\s+(\d+)\s*gün/i.exec(txt || ''); return m ? parseInt(m[1], 10) : null }
+        function checkEvrakCriteria(tur, belgeTarihi) { const t = TANIMLAR.find(x => x.adi === tur); if (!t) return true; const n = parseRelatif(t.kriter); if (n) { const d = new Date(belgeTarihi); if (isNaN(d)) return false; const lim = new Date(); lim.setDate(lim.getDate() - n); return d >= lim; } return true; }
+        function eAddEvrak() {
+            const tur = val('ee-tur'), bit = val('ee-bit'), dosya = val('ee-dosya');
+            if (!tur || !bit) { toast('Evrak türü ve geçerlilik tarihi zorunlu', 'bad'); return; }
+            if (!checkEvrakCriteria(tur, bit)) { toast('Belge tarihi kriteri sağlamıyor', 'bad'); return; }
+            E_E.push({ tur, bit, dosya }); renderEEvrak(); clr('ee-bit', 'ee-dosya');
+        }
+        function renderEEvrak() { gid('e-tbl-evrak').innerHTML = E_E.map((e, i) => `<tr><td>${e.tur}</td><td>${e.bit || ''}</td><td>${e.dosya || ''}</td><td class="right"><button class="btn" onclick="E_E.splice(${i},1);renderEEvrak()">Sil</button></td></tr>`).join('') || `<tr><td colspan="4" class="hint">Yok</td></tr>`; }
+
+        async function saveEdit() {
+            if (E_ID == null) return;
+            const payload = {
+                Firma: val('e-firma'), VergiNo: val('e-vergi'), YetkiliAdi: val('e-yetkili'),
+                Iletisim: val('e-iletisim'), Bolum: val('e-bolum'), BolumPersoneli: val('e-bolumpers'),
+                Tarih: val('e-tarih') ? new Date(val('e-tarih')) : null, Saat: val('e-saat') || null, Aciklama: val('e-not'),
+                Personeller: E_P.map(p => ({ AdSoyad: p.ad, Kimlik: p.tc, Telefon: p.tel })),
+                Araclar: E_A.map(a => ({ Plaka: a.plaka, Sofor: a.sofor })),
+                Evraklar: E_E.map(e => ({ Tur: e.tur, GecerlilikBitis: e.bit ? new Date(e.bit) : null, DosyaAdi: e.dosya }))
+            };
+            if (!payload.Firma) { toast('Firma zorunlu', 'bad'); return; }
+            const r = await fetch(`/api/basvuru/${E_ID}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => null);
+            if (!r || !r.ok) { toast('Kaydetme başarısız', 'bad'); return; }
+            toast('Kaydedildi', 'ok'); closeEdit(); renderInceleme(); renderDash();
+        }
+
+        /* ---------- ŞİRKET/EVRAK/BÖLÜM/FİRMA CRUD (localStorage) ---------- */
+        function renderTanimTable() { gid('tbl-tanim').innerHTML = TANIMLAR.map((t, i) => `<tr><td>${t.adi}</td><td>${t.kime}</td><td>${t.kriter}</td><td>${t.zor ? 'Zorunlu' : 'Opsiyonel'}</td><td>${t.not || ''}</td><td class="right"><button class="btn" onclick="delTanim(${i})">Sil</button></td></tr>`).join(''); }
+        function addTanim() {
+            const adi = val('t-adi'); if (!adi) return toast('Evrak adı gerekli', 'bad');
+            const kime = val('t-kime'), kr = val('t-kriter'), rel = val('t-relatif'), zor = (val('t-zor') === 'Zorunlu'), not = val('t-aciklama');
+            const kriter = kr.includes('Relatif') && rel ? `Relatif ${rel} gün` : kr;
+            TANIMLAR.push({ adi, kime, kriter, zor, not }); saveTanimlar(); renderTanimTable(); refreshRandevuSelects(); refreshEvrakSelects(); clr('t-adi', 't-relatif', 't-aciklama'); toast('Eklendi', 'ok');
+        }
+        function delTanim(i) { TANIMLAR.splice(i, 1); saveTanimlar(); renderTanimTable(); refreshRandevuSelects(); refreshEvrakSelects(); }
+
+        function renderBolum() { gid('tbl-bolum').innerHTML = BOLUM.map((b, i) => `<tr><td>${b.ad}</td><td>${b.sorumlu || ''}</td><td>${b.mail || ''}</td><td class="right"><button class="btn" onclick="delBolum(${i})">Sil</button></td></tr>`).join('') || `<tr><td colspan="4" class="hint">Kayıt yok.</td></tr>`; }
+        function addBolum() { const ad = val('b-adi'); if (!ad) return toast('Bölüm adı gerekli', 'bad'); BOLUM.push({ id: Date.now(), ad, sorumlu: val('b-sorumlu'), mail: val('b-eposta') }); saveBolum(); renderBolum(); refreshRandevuSelects(); clr('b-adi', 'b-sorumlu', 'b-eposta'); toast('Eklendi', 'ok'); }
+        function delBolum(i) { BOLUM.splice(i, 1); saveBolum(); renderBolum(); refreshRandevuSelects(); }
+
+        function renderFirmalar() {
+            const tb = gid('tbl-firma');
+            tb.innerHTML = (FIRMALAR.length
+                ? FIRMALAR.map((f, i) => `
+            <tr>
+              <td>${f.ad}</td>
+              <td>${f.vergi || ''}</td>
+              <td>${f.yetkili || ''}</td>
+              <td>${[f.tel, f.mail].filter(Boolean).join(' / ')}</td>
+              <td>${f.adres || ''}</td>
+              <td class="right">
+                <button class="btn" onclick="editFirma(${i})">Düzenle</button>
+                <button class="btn bad" onclick="delFirma(${i})">Sil</button>
+              </td>
+            </tr>`).join('')
+                : `<tr><td colspan="6" class="hint">Kayıt yok.</td></tr>`);
+        }
+        function addFirma() {
+            if (!canEdit('firmalar')) { toast('Bu işlem için yetkiniz yok.', 'bad'); return; }
+            const ad = val('f-adi').trim();
+            if (!ad) { toast('Firma adı gerekli.', 'bad'); return; }
+            const rec = { id: Date.now(), ad, vergi: val('f-vergi').trim(), yetkili: val('f-yetkili').trim(), tel: val('f-tel').trim(), mail: val('f-mail').trim(), adres: val('f-adres').trim() };
+            FIRMALAR.push(rec); saveFirms(); renderFirmalar(); refreshRandevuSelects(); clr('f-adi', 'f-vergi', 'f-yetkili', 'f-tel', 'f-mail', 'f-adres'); toast('Firma eklendi.', 'ok');
+        }
+        function delFirma(i) {
+            if (!canEdit('firmalar')) { toast('Yetkiniz yok.', 'bad'); return; }
+            if (!confirm('Bu firmayı silmek istiyor musunuz?')) return;
+            FIRMALAR.splice(i, 1); saveFirms(); renderFirmalar(); refreshRandevuSelects(); toast('Silindi.', 'info');
+        }
+        function editFirma(i) {
+            if (!canEdit('firmalar')) { toast('Yetkiniz yok.', 'bad'); return; }
+            const f = FIRMALAR[i];
+            const ad = prompt('Firma Adı', f.ad); if (ad === null) return;
+            const vergi = prompt('Vergi No', f.vergi || '') ?? f.vergi;
+            const yetkili = prompt('Yetkili', f.yetkili || '') ?? f.yetkili;
+            const tel = prompt('Telefon', f.tel || '') ?? f.tel;
+            const mail = prompt('E-posta', f.mail || '') ?? f.mail;
+            const adres = prompt('Adres', f.adres || '') ?? f.adres;
+            FIRMALAR[i] = { ...f, ad: ad.trim() || f.ad, vergi, yetkili, tel, mail, adres };
+            saveFirms(); renderFirmalar(); refreshRandevuSelects(); toast('Güncellendi.', 'ok');
+        }
+
+        /* ---------- KULLANICI CRUD ---------- */
+        function renderUsers() {
+            gid('tbl-users').innerHTML = USERS.map((u, i) => `
+        <tr><td>${u.name || u.username}</td><td>${u.email || ''}</td><td>${u.role || '-'}</td><td>${u.username}</td><td>${u.active ? 'Aktif' : 'Pasif'}</td>
+        <td class="right"><button class="btn" onclick="toggleUser(${i})">${u.active ? 'Pasifleştir' : 'Aktifleştir'}</button></td></tr>`).join('');
+        }
+        function toggleUser(i) { USERS[i].active = !USERS[i].active; saveUsers(); renderUsers(); toast('Güncellendi', 'ok') }
+        function addUser() {
+            const name = val('u-ad'), email = val('u-mail'), role = val('u-rol'), username = val('u-kullanici'), pass = val('u-sifre'), aktif = (val('u-aktif') === 'Aktif');
+            if (!username || !pass) { toast('Kullanıcı adı ve şifre gerekli', 'bad'); return; }
+            if (USERS.find(u => u.username.toLowerCase() === username.toLowerCase())) { toast('Bu kullanıcı adı mevcut', 'bad'); return; }
+            USERS.push({ username, password: pass, name, email, role, active: aktif, perms: DEFAULT_PERMS }); saveUsers(); renderUsers(); clr('u-ad', 'u-mail', 'u-kullanici', 'u-sifre'); toast('Kullanıcı eklendi', 'ok');
+        }
+
+        /* ---------- LOG ---------- */
+        function renderLoglar() { gid('tbl-log').innerHTML = `<tr><td colspan="4" class="hint">Demo: Loglar API tarafında tutulmalı.</td></tr>` }
+
+        /* ---------- HELPERS & BOOT ---------- */
+        function gid(id) { return document.getElementById(id) }
+        function val(id) { return (gid(id) || {}).value || '' }
+        function setVal(id, v) { const el = gid(id); if (el) el.value = v || '' }
+        function setText(id, t) { const el = gid(id); if (el) el.textContent = t }
+        function clr(...ids) { ids.forEach(i => { const el = gid(i); if (el) el.value = ''; }) }
+        function toast(msg, type = 'info') { const box = gid('toasts') || (() => { const d = document.createElement('div'); d.id = 'toasts'; d.className = 'toasts'; document.body.appendChild(d); return d; })(); const el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = msg; box.appendChild(el); setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(10px)'; setTimeout(() => el.remove(), 300); }, 3000); }
+        function b64(s) { return btoa(encodeURIComponent(s)) }
+
+        function afterLogin() {
+            document.body.classList.remove('not-auth');
+            gid('user-chip').textContent = USER.name || USER.username;
+            loadUsers(); renderUsers();
+            loadLookups(); renderTanimTable(); renderBolum(); loadFirms(); renderFirmalar();
+            applyPermissions(); refreshRandevuSelects(); refreshEvrakSelects();
+            switchView('dash'); renderDash();
+        }
+
+        loadUsers(); loadUser(); if (USER) afterLogin(); else switchView('login');
+    </script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taşeron Davet Formu</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --panel: #fff;
+            --ink: #1f2937;
+            --muted: #e5e7eb;
+            --primary: #2563eb;
+            --ok: #16a34a;
+            --bad: #ef4444;
+            --shadow: 0 6px 24px rgba(0,0,0,.06);
+            --radius: 16px
+        }
+
+        html, body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial
+        }
+
+        .wrap {
+            max-width: 960px;
+            margin: 24px auto;
+            padding: 0 12px
+        }
+
+        .card {
+            background: var(--panel);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px
+        }
+
+        h1 {
+            margin: 0 0 12px
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 8px 0 6px
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--muted);
+            border-radius: 10px;
+            background: #fff
+        }
+
+            input[readonly] {
+                background: #f8fafc;
+                color: #374151
+            }
+
+        textarea {
+            min-height: 90px
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+            gap: 14px
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 12px;
+            cursor: pointer
+        }
+
+            .btn.primary {
+                background: var(--primary);
+                color: #fff
+            }
+
+            .btn.ok {
+                background: var(--ok);
+                color: #fff
+            }
+
+            .btn.bad {
+                background: var(--bad);
+                color: #fff
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px
+        }
+
+        thead {
+            background: #f3f4f6
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left
+        }
+
+        .right {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px
+        }
+
+        .hint {
+            color: #6b7280;
+            font-size: 12px
+        }
+
+        .okmark {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #9ca3af;
+            vertical-align: middle;
+            margin-left: 6px
+        }
+
+            .okmark.done {
+                background: #16a34a
+            }
+
+        .toasts {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 50
+        }
+
+        .toast {
+            background: #111827;
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            box-shadow: var(--shadow)
+        }
+
+        .field-err {
+            outline: 2px solid #ef4444;
+            outline-offset: 2px
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1>Taşeron Davet Formu</h1>
+            <p class="hint">Talep edilen bilgileri girin. <b>Tüm evraklar tamamlanmadan gönderemezsiniz.</b></p>
+
+            <div class="row">
+                <div>
+                    <label>Firma</label>
+                    <input id="firma" readonly />
+                </div>
+                <div>
+                    <label>İlgili Kişi</label>
+                    <input id="kisi" readonly />
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Ziyaret Tarihi</label>
+                    <input id="tarih" type="date" />
+                </div>
+                <div>
+                    <label>Ziyaret Saati</label>
+                    <input id="saat" type="time" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Çalışma Yapılacak Bölüm</label>
+                    <input id="bolum" readonly />
+                </div>
+                <div>
+                    <label>İlgili Kurum Personeli</label>
+                    <input id="bolumpers" readonly />
+                </div>
+            </div>
+
+            <!-- Gizli: İletişim -->
+            <input id="tel" type="hidden" />
+            <input id="mail" type="hidden" />
+
+            <div class="divider" style="height:1px;background:#e5e7eb;margin:12px 0"></div>
+
+            <h3>İstenen Evraklar <span id="badge-evrak" class="pill"></span></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Evrak Türü</th>
+                        <th>Kriter</th>
+                        <th>Geçerlilik Tarihi</th>
+                        <th>Dosya</th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-req"></tbody>
+            </table>
+
+            <div class="divider" style="height:1px;background:#e5e7eb;margin:12px 0"></div>
+
+            <label>Açıklama</label>
+            <textarea id="aciklama"></textarea>
+
+            <div class="right" style="margin-top:10px">
+                <button id="btn-send" class="btn primary" onclick="send()" disabled>Gönder</button>
+            </div>
+        </div>
+
+        <p class="hint" style="margin-top:12px">© ZMSoft • Güvenli Davet Sayfası</p>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+
+    <script>
+        // utils
+        const g = id => document.getElementById(id), v = id => (g(id) || {}).value || '';
+        const t = (m, ok) => { const b = g('toasts'); const el = document.createElement('div'); el.className = 'toast'; if (ok) el.style.background = '#065f46'; el.textContent = m; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
+        function b64ToObj(s) { try { return JSON.parse(decodeURIComponent(atob(s))) } catch (e) { return [] } }
+        function uniq(arr) { return [...new Set(arr)] }
+
+        // load params
+        const qs = new URLSearchParams(location.search);
+        const def = (id, val) => { const el = g(id); if (el) el.value = val || '' }
+
+        const firma = qs.get('firma') || '';
+        const kisi = qs.get('kisi') || '';
+        const tel = qs.get('tel') || '';
+        const mail = qs.get('mail') || '';
+        const tarih = qs.get('tarih') || '';
+        const saat = qs.get('saat') || '';
+        const evrRaw = b64ToObj(qs.get('evr')); // [{tur,not}]
+        const bolRaw = b64ToObj(qs.get('bol')); // [{b,p}]
+
+        // Bölüm & Personel virgülle birleştirilir
+        const bolumList = uniq(bolRaw.map(x => x.b).filter(Boolean));
+        const bolumText = (bolumList.join(', ')) || '';
+        const bolumPersonels = bolRaw.map(x => x.p).filter(Boolean);
+        const bolumPersText = (bolumPersonels.join(', ')) || '';
+
+        // fill
+        def('firma', firma); def('kisi', kisi); def('tarih', tarih); def('saat', saat);
+        def('bolum', bolumText); def('bolumpers', bolumPersText);
+        def('tel', tel); def('mail', mail);
+
+        // evrak list
+        let REQ = (evrRaw || []).map(x => ({ tur: x.tur, not: x.not || '', date: '', file: '', ok: false }));
+        function renderReq() {
+            const tb = g('tbl-req');
+            const count = REQ.length;
+            g('badge-evrak').textContent = count ? `Toplam ${count} evrak` : 'Evrak belirtilmedi';
+            if (!count) { tb.innerHTML = `<tr><td colspan="4" class="hint">Bu davet için evrak belirtilmemiş.</td></tr>`; updateSendState(); return; }
+            tb.innerHTML = REQ.map((r, i) => `
+          <tr>
+            <td>${r.tur}</td>
+            <td>${r.not || ''}</td>
+            <td><input type="date" value="${r.date || ''}" oninput="setDate(${i}, this.value)"/></td>
+            <td>
+              <input id="up-${i}" type="file" style="display:none" onchange="pick(${i})"/>
+              <button class="btn" onclick="g('up-${i}').click()">Dosya Ekle</button>
+              <span id="ok-${i}" class="okmark ${r.file ? 'done' : ''}" title="${r.file || ''}"></span>
+            </td>
+          </tr>`).join('');
+            updateSendState();
+        }
+        function setDate(i, val) { REQ[i].date = val; validate(i); }
+        function pick(i) {
+            const f = g('up-' + i).files[0];
+            if (!f) return;
+            REQ[i].file = f.name;
+            const ok = g('ok-' + i); ok.classList.add('done'); ok.title = f.name;
+            validate(i);
+        }
+        function validate(i) { REQ[i].ok = !!(REQ[i].date && REQ[i].file); updateSendState(); }
+        function allEvrakOk() { return REQ.length > 0 && REQ.every(x => x.ok); }
+        function updateSendState() {
+            const fEmpty = !firma.trim();
+            const kEmpty = !kisi.trim();
+            g('btn-send').disabled = !(REQ.length > 0 && allEvrakOk() && !fEmpty && !kEmpty);
+        }
+        renderReq();
+
+        async function send() {
+            const fEmpty = !firma.trim(), kEmpty = !kisi.trim();
+            if (fEmpty || kEmpty) { t('Firma ve İlgili Kişi zorunludur.'); return; }
+            if (!REQ.length) { t('En az bir evrak eklenmelidir.'); return; }
+            if (!allEvrakOk()) { t('Tüm evraklar için tarih ve dosya zorunlu.'); return; }
+
+            const payload = {
+                Firma: firma,
+                VergiNo: '',
+                YetkiliAdi: kisi,
+                Iletisim: [tel, mail].filter(Boolean).join(' ').trim(),
+                Bolum: bolumText || null,
+                BolumPersoneli: bolumPersText || null,
+                Tarih: v('tarih') ? new Date(v('tarih')) : null,
+                Saat: v('saat') || null,
+                Aciklama: v('aciklama'),
+                Personeller: [],
+                Araclar: [],
+                Evraklar: REQ.map(e => ({ Tur: e.tur, GecerlilikBitis: e.date ? new Date(e.date) : null, DosyaAdi: e.file }))
+            };
+
+            const r = await fetch('/api/basvuru', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => null);
+            if (!r || !r.ok) { t('Gönderim başarısız. Lütfen tekrar deneyin.'); return; }
+            const data = await r.json();
+            t('İşlem tamamlandı. Referans: ' + data.referans, true);
+            alert('Başvuru alındı.\nReferans: ' + data.referans + '\nDurum: Onay bekliyor');
+            g('btn-send').disabled = true;
+        }
+    </script>
+</body>
+</html>
