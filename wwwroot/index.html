@@ -640,6 +640,35 @@
                 </div>
             </section>
 
+<section class="view" id="view-bolumler" hidden>
+    <div class="card">
+        <h2>Bölüm Kartları</h2>
+        <div class="row-3">
+            <div><label>Bölüm Adı</label><input id="b-adi" placeholder="Örn: Tekstüre" /></div>
+            <div><label>Sorumlu</label><input id="b-sorumlu" placeholder="Örn: Ayşe Yılmaz" /></div>
+            <div><label>E-posta</label><input id="b-eposta" type="email" placeholder="mail@firma.com" /></div>
+        </div>
+        <div class="right"><button class="btn primary" onclick="addBolum()">Ekle</button></div>
+    </div>
+    <div class="card">
+        <h3>Kayıtlar</h3>
+        <div style="overflow:auto">
+            <table style="width:100%;border-collapse:collapse">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">Bölüm</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">Sorumlu</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee">E-posta</th>
+                        <th style="text-align:left;padding:8px;border-bottom:1px solid #eee"></th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-bolum"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
             <!-- Evrak Türleri -->
             <section class="view" id="view-evrak" hidden>
                 <div class="card">
